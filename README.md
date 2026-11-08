@@ -1,166 +1,165 @@
 # gitlab_fetch
 
-Script en Python para **buscar repositorios en GitLab y descargar su código fuente o sus releases**.
-Funciona con `gitlab.com` y con cualquier instancia autohospedada, y admite repos privados mediante token.
+An Python script to **search for GitLab repositories and download their source code or releases**.
 
-No necesita dependencias externas: solo la biblioteca estándar de Python 3.8 o superior.
-`git` es opcional (solo si quieres clonar en vez de bajar un archivo).
+Works with `gitlab.com` and any self-hosted instance, and supports private repositories via token.
 
-## Uso rápido
+No external dependencies required: only Python 3.8 standard library.
+`git` is optional (only if you want to clone instead of downloading a file).
+
+## Quick Usage
 
 ```bash
 chmod +x gitlab_fetch.py
 
-# Modo interactivo: buscar, elegir repos y decidir qué bajar
+# Interactive mode: search, choose repos and decide what to download
 ./gitlab_fetch.py
 
-# Buscar y luego elegir qué descargar
+# Search and then choose what to download
 ./gitlab_fetch.py -s "nextcloud"
 
-# Solo ver los resultados
+# Only view results
 ./gitlab_fetch.py -s "nextcloud" --list
 
-# Resultados en JSON (útil para otros scripts)
+# Results in JSON (useful for other scripts)
 ./gitlab_fetch.py -s "nextcloud" --json | jq -r '.[].path_with_namespace'
 ```
 
-En el modo interactivo, tras elegir uno o varios repositorios (por ejemplo `1,3-5` o `a` para todos), el script pregunta si quieres:
+In interactive mode, after choosing one or more repositories (e.g. `1,3-5` or `a` for all), the script asks if you want:
 
-1. **Código fuente**: archivo `tar.gz`/`zip` de una rama o tag, o un `git clone`.
-2. **Releases**: las fuentes de la release y/o sus assets adjuntos.
-3. **Ambos**.
+1. **Source code**: `tar.gz`/`zip` file of a branch or tag, or a `git clone`.
+2. **Releases**: the release sources and/or their attached assets.
+3. **Both**.
 
-## Descargar sin interacción
+## Download Without Interaction
 
-### Código fuente
+### Source code
 
 ```bash
-# Rama principal en tar.gz
+# Main branch in tar.gz
 ./gitlab_fetch.py --project grupo/repo --mode source
 
-# Una rama o tag concreta, en zip
+# Specific branch or tag, in zip
 ./gitlab_fetch.py --project grupo/repo --mode source --ref v1.2.0 --format zip
 
-# Clonar con git (incluye token automáticamente si es privado)
+# Clone with git (includes token automatically if private)
 ./gitlab_fetch.py --project grupo/repo --mode source --method git
 
-# Varios proyectos
+# Multiple projects
 ./gitlab_fetch.py --project grupo/repo1 --project grupo/repo2 --mode source
 ```
 
 ### Releases
 
 ```bash
-# Ver releases disponibles
+# View available releases
 ./gitlab_fetch.py --project grupo/repo --mode releases --list
 
-# Última release: fuentes + todos los assets
+# Latest release: sources + all assets
 ./gitlab_fetch.py --project grupo/repo --mode releases
 
-# Una release concreta, solo fuentes
+# Specific release, only sources
 ./gitlab_fetch.py --project grupo/repo --mode releases \
   --release v1.2.0 --assets source --format zip
 
-# Solo un asset concreto (se puede repetir --asset-name)
+# Only a specific asset (can be repeated with --asset-name)
 ./gitlab_fetch.py --project grupo/repo --mode releases \
   --assets links --asset-name app_linux_amd64.deb
 ```
 
-`--assets` acepta:
+`--assets` accepts:
 
-- `source`: solo el código fuente de la release.
-- `links`: solo los assets adjuntos (binarios, paquetes, etc.).
-- `all` (por defecto): fuentes y assets.
+- `source`: only the release source code.
+- `links`: only attached assets (binaries, packages, etc.).
+- `all` (default): sources and assets.
 
-Si la release no tiene assets adjuntos, el script lo indica y descarga las fuentes.
+If the release has no attached assets, the script indicates this and downloads the sources.
 
-## Repos privados y tokens
+## Private Repositories and Tokens
 
-Crea un token en `Preferences → Access Tokens` de GitLab con permiso `read_api`
-(y `read_repository` si vas a usar `--method git`). Después:
+Create a token in `Preferences → Access Tokens` of GitLab with `read_api` permission
+(and `read_repository` if you will use `--method git`). Then:
 
 ```bash
 export GITLAB_TOKEN="glpat-xxxxxxxxxxxxxxxxxxxx"
 ./gitlab_fetch.py -s "mi proyecto privado"
 ```
 
-También se puede pasar con `--token`, aunque la variable de entorno es más segura
-(evita que el token quede en el historial del shell). Se admiten `GITLAB_TOKEN`,
-`GITLAB_PRIVATE_TOKEN` o `--token`.
+You can also pass it with `--token`, although the environment variable is more secure
+(avoids the token ending up in shell history). `GITLAB_TOKEN`, `GITLAB_PRIVATE_TOKEN` or `--token` are accepted.
 
-El token **solo se envía al host de GitLab configurado**. Si una descarga redirige
-a otro dominio (por ejemplo, almacenamiento de objetos) o si un asset apunta a un
-servidor externo, el token no se reenvía.
+The token **is only sent to the configured GitLab host**. If a download redirects
+to another domain (e.g., object storage) or if an asset points to an external server,
+the token will not be forwarded.
 
-## Instancia autohospedada
+## Self-hosted Instance
 
 ```bash
 ./gitlab_fetch.py --host gitlab.miempresa.com -s "proyecto"
 ./gitlab_fetch.py --host https://gitlab.miempresa.com --project grupo/repo --mode releases --list
 
-# También se puede pasar la URL completa del proyecto
+# You can also pass the full project URL
 ./gitlab_fetch.py --project https://gitlab.miempresa.com/grupo/repo --mode source
 ```
 
-Para instancias con certificado autofirmado: `--insecure`.
-La variable `GITLAB_HOST` permite fijar la instancia por defecto.
+For instances with self-signed certificates: `--insecure`.
+The `GITLAB_HOST` environment variable allows setting the default instance.
 
-## Dónde se guarda
+## Where it is Saved
 
-Por defecto todo va a `./downloads` (cambiable con `-o/--output`):
+By default everything goes to `./downloads` (changeable with `-o/--output`):
 
 ```
 downloads/
 └── grupo/proyecto/
     ├── source/
     │   ├── proyecto-main.tar.gz
-    │   └── proyecto-main/            # con --extract
+    │   └── proyecto-main/            # with --extract
     ├── releases/
     │   └── v1.2.0/
     │       ├── proyecto-v1.2.0.tar.gz
     │       └── app_linux_amd64.deb
-    └── git/                          # con --method git
+    └── git/                          # with --method git
 ```
 
-Las descargas se hacen a un archivo `.part` y se renombran al terminar, así que
-una interrupción no deja archivos a medias con el nombre final. Si el archivo ya
-existe se omite; usa `--force` para sobrescribirlo.
+Downloads are made to a `.part` file and renamed upon completion, so
+an interruption does not leave partially named files with the final name. If the
+file already exists it is skipped; use `--force` to overwrite it.
 
-## Opciones útiles
+## Useful Options
 
-| Opción | Descripción |
+| Option | Description |
 | --- | --- |
-| `-s, --search TEXTO` | Busca proyectos por nombre/descripción. |
-| `--project REF` | Proyecto (`grupo/repo` o URL); repetible o separado por comas. |
-| `--mode source\|releases` | Qué descargar. Si se omite, se pregunta. |
-| `--ref RAMA\|TAG` | Rama/tag para el código fuente. |
-| `--format tar.gz\|zip` | Formato del archivo fuente. |
-| `--method archive\|git` | Archivo comprimido o `git clone`. |
-| `--release TAG\|latest` | Release a descargar. |
-| `--assets all\|source\|links` | Qué parte de la release bajar. |
-| `--asset-name NOMBRE` | Filtra assets por nombre; repetible. |
-| `--list` | Solo lista resultados o releases. |
-| `--json` | Salida JSON y termina (búsqueda o releases). |
-| `--extract` | Extrae el tar.gz/zip descargado. |
-| `--force` | Sobrescribe archivos existentes. |
-| `-o, --output DIR` | Carpeta de destino. |
-| `--limit N` | Máximo de resultados de búsqueda (20 por defecto). |
-| `--timeout SEG` | Timeout de red (60 s por defecto). |
-| `--insecure` | No verificar TLS (certificados autofirmados). |
+| `-s, --search TEXTO` | Search projects by name/description. |
+| `--project REF` | Project (`grupo/repo` or URL); repeatable or comma-separated. |
+| `--mode source\|releases` | What to download. If omitted, it asks. |
+| `--ref BRANCH\|TAG` | Branch/tag for source code. |
+| `--format tar.gz\|zip` | Source file format. |
+| `--method archive\|git` | Compressed file or `git clone`. |
+| `--release TAG\|latest` | Release to download. |
+| `--assets all\|source\|links` | What part of the release to download. |
+| `--asset-name NAME` | Filter assets by name; repeatable. |
+| `--list` | Only list results or releases. |
+| `--json` | Output JSON and end (search or releases). |
+| `--extract` | Extract downloaded tar.gz/zip. |
+| `--force` | Overwrite existing files. |
+| `-o, --output DIR` | Destination folder. |
+| `--limit N` | Maximum search results (20 by default). |
+| `--timeout SEG` | Network timeout (60 s by default). |
+| `--insecure` | Don't verify TLS (self-signed certificates). |
 
-## Notas
+## Notes
 
-- Se reintentan automáticamente los errores de red y los HTTP `429/5xx`,
-  respetando `Retry-After` cuando existe.
-- Los assets de tipo `package` en releases pueden apuntar a una página del
-  registro de paquetes en vez de a un archivo directo; en ese caso GitLab puede
-  requerir autenticación adicional y el enlace no se descargará como binario.
-- La búsqueda usa la API pública de GitLab. Sin token, solo aparecen proyectos
-  públicos; con token, también los privados a los que tengas acceso.
-- Códigos de salida: `0` correcto, `1` error de red/API/proyecto, `2` uso
-  incorrecto, `130` cancelado con Ctrl+C.
+- Network errors and HTTP `429/5xx` are automatically retried,
+  respecting `Retry-After` when present.
+- Release assets of type `package` may point to a registration page
+  instead of a direct file; in that case GitLab may require additional authentication
+  and the link will not download as binary.
+- The search uses the public GitLab API. Without a token, only public projects appear;
+  with a token, private projects you have access to are also shown.
+- Exit codes: `0` correct, `1` network/API/project error, `2` incorrect use, `130` cancelled with Ctrl+C.
 
-## Ayuda
+## Help
 
 ```bash
 ./gitlab_fetch.py --help
