@@ -1,0 +1,54 @@
+# gitlab_fetch
+
+[Español](README.md) · [English](README_EN.md) · [Bable/Asturianu](README_AST.md) · [Guía ES](GUIA_DIDACTICA.md) · [Guía EN](GUIA_DIDACTICA_EN.md) · [Guía AST](GUIA_DIDACTICA_AST.md)
+
+> Documentation available in Spanish, English and Asturian (bable).
+
+## Description
+
+An Python script to search for GitLab repositories and download their source code or releases.
+
+## Main files
+
+- `gitlab_fetch.py`
+
+
+## Requirements
+
+- Git and a Bash terminal (Linux, macOS or WSL).
+- Python 3 or PowerShell depending on the script.
+- Execute permission: `chmod +x *.sh`.
+
+## Installation
+
+```bash
+git clone https://github.com/sc_busq_gitlab.git
+cd sc_busq_gitlab
+chmod +x *.sh scripts/*.sh 2>/dev/null || true
+```
+
+## Usage
+
+```bash
+chmod +x gitlab_fetch.py
+./gitlab_fetch.py
+./gitlab_fetch.py -s "nextcloud"
+./gitlab_fetch.py -s "nextcloud" --list
+./gitlab_fetch.py -s "nextcloud" --json | jq -r '.[].path_with_namespace'
+./gitlab_fetch.py --project grupo/repo --mode source
+```
+
+Run `--help` to see the actual options.
+
+## Automatic mirror
+
+Bidirectional synchronization GitHub ↔ GitLab using GitHub Actions and GitLab CI. Tokens are stored as secrets (`GITLAB_TOKEN` on GitHub, `GH_TOKEN` on GitLab).
+
+- GitHub: `sc_busq_gitlab`
+- GitLab: `BENDER_5000/sc_busq_gitlab`
+
+To force a manual sync, run `scripts/mirror-to-gitlab.sh` or `scripts/mirror-to-github.sh`.
+
+## License
+
+See the `LICENSE` file in the repository.
