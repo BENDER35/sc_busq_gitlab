@@ -1,4 +1,9 @@
-# gitlab_fetch
+# Mirror Status
+- GitHub: https://github.com/BENDER35/sc_busq_gitlab
+- GitLab: https://gitlab.com/BENDER_5000/sc_busq_gitlab
+
+This project is mirrored between GitHub and GitLab for backup and accessibility.
+
 
 An Python script to **search for GitLab repositories and download their source code or releases**.
 
