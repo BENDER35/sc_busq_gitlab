@@ -214,3 +214,20 @@ $env:GH_TOKEN = "tu-token-de-github"
 ```
 
 Los repositorios de destino ya vienen configurados en `mirror.json`; también puedes indicarlos con `--repo=owner/name.git`.
+
+<!-- PLATAFORMAS:INICIO -->
+## Plataformas: Windows · Android (APK) · Termux y espejo GitHub <-> GitLab
+
+| Plataforma | Versión en este repo | Uso |
+|---|---|---|
+| Linux | Programa principal del repo (`gitlab_fetch.py`) | Ejecuta el programa como indica el README principal |
+| Windows | `windows/sc-busq-gitlab.cmd` / `windows/sc-busq-gitlab.ps1` | `powershell -ExecutionPolicy Bypass -File windows\sc-busq-gitlab.ps1 --list` · `windows\sc-busq-gitlab.cmd` |
+| Android (APK) | `android/sc-busq-gitlab.apk` (WebView + puente a Termux) | Instala el APK y pulsa «Ejecutar en Termux» (requiere Termux de F-Droid) |
+| Termux | `termux/sc-busq-gitlab.sh` | `bash termux/sc-busq-gitlab.sh --install` · `bash termux/sc-busq-gitlab.sh --list` · `bash termux/sc-busq-gitlab.sh --run 1` |
+
+- **Espejo bidireccional automático:** GitHub: https://github.com/BENDER35/sc_busq_gitlab · GitLab: https://gitlab.com/BENDER_5000/sc_busq_gitlab
+- GitLab → GitHub: *push mirror* nativo de GitLab (Settings → Repository → Mirroring) + respaldo `mirror-pull-gitlab.yml`.
+- GitHub → GitLab: workflow `mirror-to-gitlab.yml` + `scripts/mirror.sh --to gitlab` (sin `--force`; si diverge, avisa).
+- Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
+- Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
+<!-- PLATAFORMAS:FIN -->
